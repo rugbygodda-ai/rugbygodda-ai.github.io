@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GDRFA Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--red:#c91832;--dark:#111216;--ink:#202127;--muted:#687080;--line:#e5e7eb}
+*{box-sizing:border-box}body{margin:0;background:#f4f5f7;color:var(--ink);font-family:Arial,sans-serif}
+header{background:var(--dark);color:#fff;padding:20px 18px;border-bottom:5px solid var(--red)}
+header h1{margin:0;font-size:22px}header p{margin:6px 0 0;color:#d1d5db;font-size:13px}
+main{max-width:900px;margin:22px auto;padding:0 14px}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px #00000008}
+h2{font-size:18px;margin:0 0 14px}.muted{color:var(--muted);font-size:13px;line-height:1.5}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #cfd3da;border-radius:8px;font:inherit;background:#fff}
+textarea{min-height:95px;resize:vertical}
+button{background:var(--red);color:white;border:0;border-radius:8px;padding:12px 16px;font-weight:700;margin-top:12px;cursor:pointer}
+button.secondary{background:#30333b}button.delete{background:#555}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hidden{display:none}
+.item{border-top:1px solid var(--line);padding:12px 0}.item strong{display:block}.item small{color:var(--muted)}
+#status{padding:10px;border-radius:8px;background:#f1f3f5;margin-top:12px;font-size:13px;white-space:pre-wrap}
+@media(max-width:600px){.row{grid-template-columns:1fr}main{margin:14px auto}}
+</style></head>
+<body>
+<header><h1>GODDA RUGBY — ADMIN</h1><p>Godda District Rugby Football Association</p></header>
+<main>
+<section class="card" id="setup">
+<h2>Connect your GDRFA website</h2>
+<p class="muted">Enter your Supabase Project URL and <b>Publishable key</b>. Do not enter a Secret key here.</p>
+<label>Supabase Project URL</label><input id="url" placeholder="https://YOUR-PROJECT.supabase.co">
+<label>Supabase Publishable key</label><input id="key" placeholder="sb_publishable_...">
+<button id="connect">Connect</button><div id="setupStatus" class="muted"></div>
+</section>
+<section class="card hidden" id="login">
+<h2>Admin Login</h2><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Your admin email">
+<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Your Supabase Auth password">
+<button id="signIn">Sign in</button><div id="loginStatus" class="muted"></div>
+</section>
+<section class="hidden" id="panel">
+<div class="card"><h2>Dashboard</h2><p class="muted" id="who"></p><button class="secondary" id="signOut">Sign out</button></div>
+<div class="card"><h2>Publish website update</h2>
+<label>Content type</label><select id="kind"><option value="news">News</option><option value="events">Tournament / Event</option><option value="notices">Official Notice</option></select>
+<label>Title</label><input id="title" placeholder="Enter title">
+<div class="row"><div><label>Date (optional)</label><input id="date" type="date"></div><div><label>Venue (optional)</label><input id="venue" placeholder="Godda, Jharkhand"></div></div>
+<label>Details</label><textarea id="body" placeholder="Write the update..."></textarea>
+<button id="publish">Publish update</button><div id="publishStatus" class="muted"></div>
+</div>
+<div class="card"><h2>Recent published updates</h2><div id="records" class="muted">Sign in to load updates.</div></div>
+</section>
+<div id="status" class="hidden"></div>
+</main>
+<script>
+let client=null;
+const $=id=>document.getElementById(id);
+function msg(id,text){$(id).textContent=text}
+function show(id,on=true){$(id).classList.toggle('hidden',!on)}
+$('connect').onclick=async()=>{
+ const url=$('url').value.trim(), key=$('key').value.trim();
+ if(!url.startsWith('https://')||!key){msg('setupStatus','Please enter the Project URL and Publishable key.');return}
+ try{client=window.supabase.createClient(url,key);msg('setupStatus','Connected. Now sign in below.');show('login');}
+ catch(e){msg('setupStatus','Could not connect: '+e.message)}
+};
+$('signIn').onclick=async()=>{
+ if(!client){msg('loginStatus','Connect Supabase first.');return}
+ const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+ if(error){msg('loginStatus',error.message);return}
+ const {data:roleData,error:roleError}=await client.from('user_roles').select('role').eq('user_id',data.user.id).maybeSingle();
+ if(roleError||!roleData||roleData.role!=='admin'){await client.auth.signOut();msg('loginStatus','This account is not approved as a GDRFA admin.');return}
+ show('login',false);show('panel');$('who').textContent='Signed in as '+data.user.email+' (admin)';loadRecords();
+};
+$('signOut').onclick=async()=>{await client.auth.signOut();show('panel',false);show('login');msg('loginStatus','Signed out.')};
+$('publish').onclick=async()=>{
+ const kind=$('kind').value, title=$('title').value.trim(), body=$('body').value.trim();
+ if(!title||!body){msg('publishStatus','Please enter both title and details.');return}
+ const payload={title,body,date:$('date').value||null,venue:$('venue').value.trim()||null};
+ const {error}=await client.from(kind).insert(payload);
+ if(error){msg('publishStatus','Not published: '+error.message);return}
+ msg('publishStatus','Published successfully.');$('title').value='';$('body').value='';$('date').value='';$('venue').value='';loadRecords();
+};
+async function loadRecords(){
+ const kinds=['news','events','notices'];let html='';
+ for(const table of kinds){
+  const {data,error}=await client.from(table).select('id,title,created_at').order('created_at',{ascending:false}).limit(5);
+  html+='<h3>'+table.toUpperCase()+'</h3>';
+  if(error){html+='<p class="muted">'+error.message+'</p>';continue}
+  if(!data.length){html+='<p class="muted">No entries yet.</p>';continue}
+  for(const r of data){html+='<div class="item"><strong>'+escapeHtml(r.title)+'</strong><small>'+new Date(r.created_at).toLocaleString()+'</small></div>'}
+ }
+ $('records').innerHTML=html;
+}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+</script></body></html>
