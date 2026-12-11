@@ -1,92 +1,349 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GDRFA Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--red:#c91832;--dark:#111216;--ink:#202127;--muted:#687080;--line:#e5e7eb}
-*{box-sizing:border-box}body{margin:0;background:#f4f5f7;color:var(--ink);font-family:Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f7;color:var(--ink);font-family:Arial,sans-serif}
 header{background:var(--dark);color:#fff;padding:20px 18px;border-bottom:5px solid var(--red)}
-header h1{margin:0;font-size:22px}header p{margin:6px 0 0;color:#d1d5db;font-size:13px}
-main{max-width:900px;margin:22px auto;padding:0 14px}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px #00000008}
-h2{font-size:18px;margin:0 0 14px}.muted{color:var(--muted);font-size:13px;line-height:1.5}
+header h1{margin:0;font-size:22px}
+header p{margin:6px 0 0;color:#d1d5db;font-size:13px}
+main{max-width:900px;margin:22px auto;padding:0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px #00000008}
+h2{font-size:18px;margin:0 0 14px}
+.muted{color:var(--muted);font-size:13px;line-height:1.5}
 label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
 input,textarea,select{width:100%;padding:12px;border:1px solid #cfd3da;border-radius:8px;font:inherit;background:#fff}
 textarea{min-height:95px;resize:vertical}
-button{background:var(--red);color:white;border:0;border-radius:8px;padding:12px 16px;font-weight:700;margin-top:12px;cursor:pointer}
-button.secondary{background:#30333b}button.delete{background:#555}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hidden{display:none}
-.item{border-top:1px solid var(--line);padding:12px 0}.item strong{display:block}.item small{color:var(--muted)}
-#status{padding:10px;border-radius:8px;background:#f1f3f5;margin-top:12px;font-size:13px;white-space:pre-wrap}
+button{background:var(--red);color:white;border:0;border-radius:8px;padding:12px 16px;font-weight:700;margin:12px 8px 0 0;cursor:pointer}
+button.secondary{background:#30333b}
+button.delete{background:#555}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hidden{display:none!important}
+.item{border-top:1px solid var(--line);padding:12px 0}
+.item strong{display:block}
+.item small{color:var(--muted)}
+.status{padding:10px;border-radius:8px;background:#f1f3f5;margin-top:12px;font-size:13px;white-space:pre-wrap}
+.status.error{background:#fff0f1;color:#9d1025}
+.status.success{background:#eefaf1;color:#176b35}
 @media(max-width:600px){.row{grid-template-columns:1fr}main{margin:14px auto}}
-</style></head>
+</style>
+</head>
 <body>
-<header><h1>GODDA RUGBY — ADMIN</h1><p>Godda District Rugby Football Association</p></header>
+<header>
+  <h1>GODDA RUGBY — ADMIN</h1>
+  <p>Godda District Rugby Football Association</p>
+</header>
 <main>
-<section class="card" id="setup">
-<h2>Connect your GDRFA website</h2>
-<p class="muted">Enter your Supabase Project URL and <b>Publishable key</b>. Do not enter a Secret key here.</p>
-<label>Supabase Project URL</label><input id="url" placeholder="https://YOUR-PROJECT.supabase.co">
-<label>Supabase Publishable key</label><input id="key" placeholder="sb_publishable_...">
-<button id="connect">Connect</button><div id="setupStatus" class="muted"></div>
-</section>
-<section class="card hidden" id="login">
-<h2>Admin Login</h2><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Your admin email">
-<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Your Supabase Auth password">
-<button id="signIn">Sign in</button><div id="loginStatus" class="muted"></div>
-</section>
-<section class="hidden" id="panel">
-<div class="card"><h2>Dashboard</h2><p class="muted" id="who"></p><button class="secondary" id="signOut">Sign out</button></div>
-<div class="card"><h2>Publish website update</h2>
-<label>Content type</label><select id="kind"><option value="news">News</option><option value="events">Tournament / Event</option><option value="notices">Official Notice</option></select>
-<label>Title</label><input id="title" placeholder="Enter title">
-<div class="row"><div><label>Date (optional)</label><input id="date" type="date"></div><div><label>Venue (optional)</label><input id="venue" placeholder="Godda, Jharkhand"></div></div>
-<label>Details</label><textarea id="body" placeholder="Write the update..."></textarea>
-<button id="publish">Publish update</button><div id="publishStatus" class="muted"></div>
-</div>
-<div class="card"><h2>Recent published updates</h2><div id="records" class="muted">Sign in to load updates.</div></div>
-</section>
-<div id="status" class="hidden"></div>
+  <section class="card" id="setup">
+    <h2>Connect your GDRFA website</h2>
+    <p class="muted">Enter your Supabase Project URL and <b>Publishable key</b>. Do not enter a Secret or service_role key here. This browser remembers these public connection settings on this device so recovery links can open this page correctly.</p>
+    <label for="url">Supabase Project URL</label>
+    <input id="url" type="url" placeholder="https://YOUR-PROJECT.supabase.co" autocomplete="url">
+    <label for="key">Supabase Publishable key</label>
+    <input id="key" type="text" placeholder="sb_publishable_..." autocomplete="off">
+    <button id="connect" type="button">Connect</button>
+    <div id="setupStatus" class="muted" aria-live="polite"></div>
+  </section>
+
+  <section class="card hidden" id="login">
+    <h2>Admin Login</h2>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" placeholder="Your admin email">
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="Your Supabase Auth password">
+    <button id="signIn" type="button">Sign in</button>
+    <button id="forgotPassword" class="secondary" type="button">Email me a password-reset link</button>
+    <div id="loginStatus" class="muted" aria-live="polite"></div>
+  </section>
+
+  <section class="card hidden" id="resetPassword">
+    <h2>Set a new admin password</h2>
+    <p class="muted">Your recovery link has opened this page. Enter a new password below. Use at least 8 characters and do not reuse an old password.</p>
+    <label for="newPassword">New password</label>
+    <input id="newPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Enter a new password">
+    <label for="confirmPassword">Confirm new password</label>
+    <input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Enter the same password again">
+    <button id="savePassword" type="button">Save new password</button>
+    <div id="resetStatus" class="muted" aria-live="polite"></div>
+  </section>
+
+  <section class="hidden" id="panel">
+    <div class="card">
+      <h2>Dashboard</h2>
+      <p class="muted" id="who"></p>
+      <button class="secondary" id="signOut" type="button">Sign out</button>
+    </div>
+    <div class="card">
+      <h2>Publish website update</h2>
+      <label for="kind">Content type</label>
+      <select id="kind">
+        <option value="news">News</option>
+        <option value="events">Tournament / Event</option>
+        <option value="notices">Official Notice</option>
+      </select>
+      <label for="title">Title</label>
+      <input id="title" placeholder="Enter title">
+      <div class="row">
+        <div><label for="date">Date (optional)</label><input id="date" type="date"></div>
+        <div><label for="venue">Venue (optional)</label><input id="venue" placeholder="Godda, Jharkhand"></div>
+      </div>
+      <label for="body">Details</label>
+      <textarea id="body" placeholder="Write the update..."></textarea>
+      <button id="publish" type="button">Publish update</button>
+      <div id="publishStatus" class="muted" aria-live="polite"></div>
+    </div>
+    <div class="card"><h2>Recent published updates</h2><div id="records" class="muted">Sign in to load updates.</div></div>
+  </section>
 </main>
+
 <script>
-let client=null;
-const $=id=>document.getElementById(id);
-function msg(id,text){$(id).textContent=text}
-function show(id,on=true){$(id).classList.toggle('hidden',!on)}
-$('connect').onclick=async()=>{
- const url=$('url').value.trim(), key=$('key').value.trim();
- if(!url.startsWith('https://')||!key){msg('setupStatus','Please enter the Project URL and Publishable key.');return}
- try{client=window.supabase.createClient(url,key);msg('setupStatus','Connected. Now sign in below.');show('login');}
- catch(e){msg('setupStatus','Could not connect: '+e.message)}
-};
-$('signIn').onclick=async()=>{
- if(!client){msg('loginStatus','Connect Supabase first.');return}
- const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
- if(error){msg('loginStatus',error.message);return}
- const {data:roleData,error:roleError}=await client.from('user_roles').select('role').eq('user_id',data.user.id).maybeSingle();
- if(roleError||!roleData||roleData.role!=='admin'){await client.auth.signOut();msg('loginStatus','This account is not approved as a GDRFA admin.');return}
- show('login',false);show('panel');$('who').textContent='Signed in as '+data.user.email+' (admin)';loadRecords();
-};
-$('signOut').onclick=async()=>{await client.auth.signOut();show('panel',false);show('login');msg('loginStatus','Signed out.')};
-$('publish').onclick=async()=>{
- const kind=$('kind').value, title=$('title').value.trim(), body=$('body').value.trim();
- if(!title||!body){msg('publishStatus','Please enter both title and details.');return}
- const payload={title,body,date:$('date').value||null,venue:$('venue').value.trim()||null};
- const {error}=await client.from(kind).insert(payload);
- if(error){msg('publishStatus','Not published: '+error.message);return}
- msg('publishStatus','Published successfully.');$('title').value='';$('body').value='';$('date').value='';$('venue').value='';loadRecords();
-};
-async function loadRecords(){
- const kinds=['news','events','notices'];let html='';
- for(const table of kinds){
-  const {data,error}=await client.from(table).select('id,title,created_at').order('created_at',{ascending:false}).limit(5);
-  html+='<h3>'+table.toUpperCase()+'</h3>';
-  if(error){html+='<p class="muted">'+error.message+'</p>';continue}
-  if(!data.length){html+='<p class="muted">No entries yet.</p>';continue}
-  for(const r of data){html+='<div class="item"><strong>'+escapeHtml(r.title)+'</strong><small>'+new Date(r.created_at).toLocaleString()+'</small></div>'}
- }
- $('records').innerHTML=html;
+'use strict';
+
+let client = null;
+let authSubscription = null;
+const $ = id => document.getElementById(id);
+const CONFIG_URL_KEY = 'gdrfa_supabase_url';
+const CONFIG_PUBLIC_KEY = 'gdrfa_supabase_publishable_key';
+
+function show(id, on = true) {
+  $(id).classList.toggle('hidden', !on);
 }
-function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-</script></body></html>
+function setMessage(id, text, kind = '') {
+  const el = $(id);
+  el.textContent = text;
+  el.className = kind ? 'status ' + kind : 'muted';
+}
+function showLogin(message = '') {
+  show('setup', false);
+  show('resetPassword', false);
+  show('panel', false);
+  show('login', true);
+  if (message) setMessage('loginStatus', message);
+}
+function showRecovery() {
+  show('setup', false);
+  show('login', false);
+  show('panel', false);
+  show('resetPassword', true);
+  setMessage('resetStatus', 'Recovery session detected. You can now set a new password.', 'success');
+}
+
+async function connectSupabase(url, key, saveConfig = true) {
+  if (!window.supabase || !window.supabase.createClient) {
+    setMessage('setupStatus', 'Supabase library did not load. Check your internet connection and reload.', 'error');
+    return;
+  }
+  if (!url || !url.startsWith('https://') || !key) {
+    setMessage('setupStatus', 'Please enter a valid HTTPS Project URL and Publishable key.', 'error');
+    return;
+  }
+
+  try {
+    if (authSubscription) {
+      authSubscription.unsubscribe();
+      authSubscription = null;
+    }
+    client = window.supabase.createClient(url.replace(/\/+$/, ''), key);
+
+    if (saveConfig) {
+      localStorage.setItem(CONFIG_URL_KEY, url.replace(/\/+$/, ''));
+      localStorage.setItem(CONFIG_PUBLIC_KEY, key);
+    }
+
+    const { data } = client.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        showRecovery();
+      } else if (event === 'SIGNED_OUT') {
+        showLogin('Signed out.');
+      } else if (event === 'SIGNED_IN' && session && !location.hash.includes('type=recovery')) {
+        // Normal sign-in is validated against the GDRFA admin role by the sign-in handler.
+      }
+    });
+    authSubscription = data.subscription;
+
+    const { error } = await client.auth.getSession();
+    if (error) throw error;
+
+    $('url').value = url.replace(/\/+$/, '');
+    $('key').value = key;
+    show('setup', false);
+    show('login', true);
+    setMessage('setupStatus', 'Connected.', 'success');
+
+    // Supabase JS emits PASSWORD_RECOVERY after parsing a valid recovery URL.
+    // Keep the page on the reset form if the recovery marker is present in the URL.
+    if (location.hash.includes('type=recovery')) {
+      showRecovery();
+    }
+  } catch (e) {
+    client = null;
+    setMessage('setupStatus', 'Could not connect: ' + (e.message || String(e)), 'error');
+  }
+}
+
+$('connect').addEventListener('click', () => {
+  connectSupabase($('url').value.trim(), $('key').value.trim(), true);
+});
+
+$('signIn').addEventListener('click', async () => {
+  if (!client) {
+    setMessage('loginStatus', 'Connect Supabase first.', 'error');
+    return;
+  }
+  const email = $('email').value.trim();
+  const password = $('password').value;
+  if (!email || !password) {
+    setMessage('loginStatus', 'Enter your email and password.', 'error');
+    return;
+  }
+  const { data, error } = await client.auth.signInWithPassword({ email, password });
+  if (error) {
+    setMessage('loginStatus', error.message, 'error');
+    return;
+  }
+  const { data: roleData, error: roleError } = await client
+    .from('user_roles').select('role').eq('user_id', data.user.id).maybeSingle();
+  if (roleError || !roleData || roleData.role !== 'admin') {
+    await client.auth.signOut();
+    setMessage('loginStatus', 'This account is not approved as a GDRFA admin.', 'error');
+    return;
+  }
+  show('login', false);
+  show('panel', true);
+  $('who').textContent = 'Signed in as ' + data.user.email + ' (admin)';
+  setMessage('loginStatus', '');
+  loadRecords();
+});
+
+$('forgotPassword').addEventListener('click', async () => {
+  if (!client) {
+    setMessage('loginStatus', 'Connect Supabase first.', 'error');
+    return;
+  }
+  const email = $('email').value.trim();
+  if (!email) {
+    setMessage('loginStatus', 'Enter your admin email first.', 'error');
+    return;
+  }
+  const redirectTo = window.location.origin + window.location.pathname;
+  const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo });
+  if (error) {
+    setMessage('loginStatus', 'Could not send reset email: ' + error.message, 'error');
+    return;
+  }
+  setMessage('loginStatus', 'Password-reset email requested. Check your inbox and Spam folder. If Supabase reports an email rate limit, wait before trying again.', 'success');
+});
+
+$('savePassword').addEventListener('click', async () => {
+  if (!client) {
+    setMessage('resetStatus', 'Supabase is not connected. Reload this page; saved connection settings should reconnect automatically.', 'error');
+    return;
+  }
+  const password = $('newPassword').value;
+  const confirmation = $('confirmPassword').value;
+  if (password.length < 8) {
+    setMessage('resetStatus', 'Use a password with at least 8 characters.', 'error');
+    return;
+  }
+  if (password !== confirmation) {
+    setMessage('resetStatus', 'The two passwords do not match.', 'error');
+    return;
+  }
+  const { error } = await client.auth.updateUser({ password });
+  if (error) {
+    setMessage('resetStatus', 'Password was not changed: ' + error.message, 'error');
+    return;
+  }
+  $('newPassword').value = '';
+  $('confirmPassword').value = '';
+  await client.auth.signOut();
+  history.replaceState(null, document.title, window.location.pathname);
+  showLogin('Your password has been updated. Sign in with your new password.');
+});
+
+$('signOut').addEventListener('click', async () => {
+  if (client) await client.auth.signOut();
+  showLogin('Signed out.');
+});
+
+$('publish').addEventListener('click', async () => {
+  if (!client) {
+    setMessage('publishStatus', 'Supabase is not connected.', 'error');
+    return;
+  }
+  const kind = $('kind').value;
+  const title = $('title').value.trim();
+  const body = $('body').value.trim();
+  if (!title || !body) {
+    setMessage('publishStatus', 'Please enter both title and details.', 'error');
+    return;
+  }
+  const payload = {
+    title,
+    body,
+    date: $('date').value || null,
+    venue: $('venue').value.trim() || null
+  };
+  const { error } = await client.from(kind).insert(payload);
+  if (error) {
+    setMessage('publishStatus', 'Not published: ' + error.message, 'error');
+    return;
+  }
+  setMessage('publishStatus', 'Published successfully.', 'success');
+  $('title').value = '';
+  $('body').value = '';
+  $('date').value = '';
+  $('venue').value = '';
+  loadRecords();
+});
+
+async function loadRecords() {
+  const kinds = ['news', 'events', 'notices'];
+  let html = '';
+  for (const table of kinds) {
+    const { data, error } = await client
+      .from(table).select('id,title,created_at')
+      .order('created_at', { ascending: false }).limit(5);
+    html += '<h3>' + table.toUpperCase() + '</h3>';
+    if (error) {
+      html += '<p class="muted">' + escapeHtml(error.message) + '</p>';
+      continue;
+    }
+    if (!data || !data.length) {
+      html += '<p class="muted">No entries yet.</p>';
+      continue;
+    }
+    for (const record of data) {
+      html += '<div class="item"><strong>' + escapeHtml(record.title) +
+        '</strong><small>' + escapeHtml(new Date(record.created_at).toLocaleString()) +
+        '</small></div>';
+    }
+  }
+  $('records').innerHTML = html;
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[char]));
+}
+
+// Reconnect automatically on this device. This is important because a recovery
+// email opens a fresh browser page, and Supabase must process its recovery token.
+window.addEventListener('DOMContentLoaded', () => {
+  const savedUrl = localStorage.getItem(CONFIG_URL_KEY);
+  const savedKey = localStorage.getItem(CONFIG_PUBLIC_KEY);
+  if (savedUrl && savedKey) {
+    $('url').value = savedUrl;
+    $('key').value = savedKey;
+    connectSupabase(savedUrl, savedKey, false);
+  }
+});
+</script>
+</body>
+</html>
