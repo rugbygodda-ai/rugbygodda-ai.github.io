@@ -400,6 +400,7 @@ async function loadPlayers() {
     return;
   }
 
+  
   $('playerList').innerHTML = players.map(p => `
     <div class="item">
       <strong>${escapeHtml(p.full_name)}</strong>
@@ -413,8 +414,35 @@ async function loadPlayers() {
         Registration: ${escapeHtml(p.registration_status)}<br>
         Membership: ${escapeHtml(p.membership_status)}
       </small>
+      ${p.registration_status === 'pending' ? `
+        <button type="button" data-player-id="${p.id}" data-status="approved">Approve</button>
+        <button type="button" class="delete" data-player-id="${p.id}" data-status="rejected">Reject</button>
+      ` : ''}
     </div>
   `).join('');
+
+  document.querySelectorAll('[data-player-id]').forEach(button => {
+    button.addEventListener('click', async () => {
+      const playerId = button.dataset.playerId;
+      const status = button.dataset.status;
+
+      if (!confirm('Are you sure you want to ' + status + ' this player?')) return;
+
+      const { error } = await client
+        .from('player_profiles')
+        .update({ registration_status: status })
+        .eq('id', playerId);
+
+      if (error) {
+        setMessage('playerStatus', 'Update failed: ' + error.message, 'error');
+        return;
+      }
+
+      setMessage('playerStatus', 'Player ' + status + ' successfully.', 'success');
+      await loadPlayers();
+    });
+  });
+  
 
   setMessage(
     'playerStatus',
