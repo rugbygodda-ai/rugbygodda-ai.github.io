@@ -209,10 +209,17 @@ $('signIn').addEventListener('click', async () => {
   const { data: roleData, error: roleError } = await client
     .from('user_roles').select('role').eq('user_id', data.user.id).maybeSingle();
   if (roleError || !roleData || roleData.role !== 'admin') {
-    await client.auth.signOut();
-    setMessage('loginStatus', 'This account is not approved as a GDRFA admin.', 'error');
-    return;
+  const detail = roleError
+    ? 'Role check error: ' + roleError.message
+    : !roleData
+      ? 'No admin role found for UID: ' + data.user.id
+      : 'Incorrect role found: ' + roleData.role;
+
+  await client.auth.signOut();
+  setMessage('loginStatus', detail, 'error');
+  return;
   }
+  
   show('login', false);
   show('panel', true);
   $('who').textContent = 'Signed in as ' + data.user.email + ' (admin)';
