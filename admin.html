@@ -360,7 +360,72 @@ async function loadRecords() {
   $('records').innerHTML = html;
 }
 
-function escapeHtml(value) {
+
+async function loadPlayers() {
+  if (!client) {
+    setMessage('playerStatus', 'Connect Supabase first.', 'error');
+    return;
+  }
+
+  setMessage('playerStatus', 'Loading players...');
+
+  const { data, error } = await client
+    .from('player_profiles')
+    .select('id,full_name,date_of_birth,gender,mobile_number,email,nsrs_id,registration_status,membership_status,created_at')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    setMessage('playerStatus', 'Could not load players: ' + error.message, 'error');
+    return;
+  }
+
+  const players = data || [];
+
+  const pending = players.filter(
+    p => p.registration_status === 'pending'
+  );
+
+  const approved = players.filter(
+    p => p.registration_status === 'approved'
+  );
+
+  $('pendingCount').textContent = pending.length;
+  $('approvedCount').textContent = approved.length;
+
+  if (players.length === 0) {
+    $('playerList').innerHTML =
+      '<p class="muted">No player registrations found.</p>';
+
+    setMessage('playerStatus', 'No players found.', 'success');
+    return;
+  }
+
+  $('playerList').innerHTML = players.map(p => `
+    <div class="item">
+      <strong>${escapeHtml(p.full_name)}</strong>
+      <small>
+        Player ID: ${escapeHtml(p.id)}<br>
+        Date of Birth: ${escapeHtml(p.date_of_birth)}<br>
+        Gender: ${escapeHtml(p.gender || 'Not provided')}<br>
+        NSRS ID: ${escapeHtml(p.nsrs_id)}<br>
+        Mobile: ${escapeHtml(p.mobile_number)}<br>
+        Email: ${escapeHtml(p.email)}<br>
+        Registration: ${escapeHtml(p.registration_status)}<br>
+        Membership: ${escapeHtml(p.membership_status)}
+      </small>
+    </div>
+  `).join('');
+
+  setMessage(
+    'playerStatus',
+    'Successfully loaded ' + players.length + ' player(s).',
+    'success'
+  );
+}
+
+$('loadPlayers').addEventListener('click', loadPlayers);
+  
+  function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[char]));
