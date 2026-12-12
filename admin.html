@@ -208,7 +208,8 @@ $('signIn').addEventListener('click', async () => {
   }
   const { data: roleData, error: roleError } = await client
     .from('user_roles').select('role').eq('user_id', data.user.id).maybeSingle();
-  if (roleError || !roleData || roleData.role !== 'admin') {
+const normalizedRole = String(roleData?.role ?? '').trim().toLowerCase();
+if (roleError || !roleData || normalizedRole !== 'admin') {
   const detail = roleError
     ? 'Role check error: ' + roleError.message
     : !roleData
