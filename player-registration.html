@@ -49,41 +49,49 @@ Your registration will remain pending until verified and approved by GDRFA.
 <h2>1. Player Personal Details</h2>
 <div class="grid">
 <div class="field">
-<label>Full Name *</label>
-<input type="text" required>
+  <label>Full Name *</label>
+  <input type="text" name="full_name" id="full_name" required>
 </div>
+
 <div class="field">
-<label>Date of Birth *</label>
-<input type="date" required>
+  <label>Date of Birth *</label>
+  <input type="date" name="date_of_birth" id="date_of_birth" required>
 </div>
+
 <div class="field">
-<label>Gender *</label>
-<select required>
-<option value="">Select</option>
-<option>Male</option>
-<option>Female</option>
-<option>Other</option>
-</select>
+  <label>Gender *</label>
+  <select name="gender" id="gender" required>
+    <option value="">Select</option>
+    <option value="Male">Male</option>
+    <option value="Female">Female</option>
+    <option value="Other">Other</option>
+  </select>
 </div>
+
 <div class="field">
-<label>Mobile Number *</label>
-<input type="tel" required maxlength="10" pattern="[0-9]{10}">
+  <label>Mobile Number *</label>
+  <input type="tel" name="mobile_number" id="mobile_number"
+         required maxlength="10" pattern="[0-9]{10}">
 </div>
+
 <div class="field">
-<label>Email Address *</label>
-<input type="email" required>
+  <label>Email Address *</label>
+  <input type="email" name="email" id="email" required>
 </div>
+
 <div class="field">
-<label>NSRS ID *</label>
-<input type="text" required>
+  <label>NSRS ID *</label>
+  <input type="text" name="nsrs_id" id="nsrs_id" required>
 </div>
+
 <div class="field">
-<label>IRFU ID (Optional)</label>
-<input type="text">
+  <label>IRFU ID (Optional)</label>
+  <input type="text" name="irfu_id" id="irfu_id">
 </div>
+
 <div class="field">
-<label>Club / School Name</label>
-<input type="text">
+  <label>Club / School Name</label>
+  <input type="text" name="club_school" id="club_school">
 </div>
 </div>
 </section>
@@ -91,144 +99,201 @@ Your registration will remain pending until verified and approved by GDRFA.
 <section class="card">
 <h2>2. Player Address</h2>
 <div class="field">
-<label>Full Address *</label>
-<textarea rows="3" required></textarea>
+  <label>Full Address *</label>
+  <textarea name="full_address" id="full_address" rows="3" required></textarea>
 </div>
+
 <div class="grid">
-<div class="field">
-<label>Village / Town *</label>
-<input type="text" required>
-</div>
-<div class="field">
-<label>Block *</label>
-<input type="text" required>
-</div>
-<div class="field">
-<label>District *</label>
-<input type="text" value="Godda" required>
-</div>
-<div class="field">
-<label>State *</label>
-<input type="text" value="Jharkhand" required>
-</div>
+  <div class="field">
+    <label>Village / Town *</label>
+    <input type="text" name="village_town" id="village_town" required>
+  </div>
+
+  <div class="field">
+    <label>Block *</label>
+    <input type="text" name="block" id="block" required>
+  </div>
+
+  <div class="field">
+    <label>District *</label>
+    <input type="text" name="district" id="district" value="Godda" required>
+  </div>
+
+  <div class="field">
+    <label>State *</label>
+    <input type="text" name="state" id="state" value="Jharkhand" required>
+  </div>
 </div>
 </section>
 
-<section class="card">
-<h2>3. Player Documents</h2>
-<div class="field">
-<label>Recent Player Photograph *</label>
-<input type="file" accept="image/*" required>
-</div>
-<div class="field">
-<label>Age Proof Document *</label>
-<select required>
-<option value="">Select document type</option>
-<option>Birth Certificate</option>
-<option>Class 10 Marksheet</option>
-<option>School ID Card</option>
-</select>
-</div>
-<div class="field">
-<label>Upload Age Proof *</label>
-<input type="file" accept="image/*,.pdf" required>
-</div>
-<div class="field">
-<label>Address Proof Type *</label>
-<select required>
-<option value="">Select document type</option>
-<option>Aadhaar (masked copy / secure verification)</option>
-<option>Other Government Address Proof</option>
-</select>
-</div>
-<div class="field">
-<label>Address Proof Document *</label>
-<input type="file" accept="image/*,.pdf" required>
-</div>
-<p class="note">Do not upload an unmasked Aadhaar number or share sensitive identity details publicly. A secure document submission process will be enabled before registration goes live.</p>
-</section>
 
 <section class="card">
-<h2>4. Parent / Guardian Details</h2>
-<p><small>Required for players below 18 years of age.</small></p>
-<div class="grid">
-<div class="field">
-<label>Guardian Full Name</label>
-<input type="text">
-</div>
-<div class="field">
-<label>Relationship with Player</label>
-<select>
-<option value="">Select</option>
-<option>Father</option>
-<option>Mother</option>
-<option>Legal Guardian</option>
-</select>
-</div>
-<div class="field">
-<label>Guardian Mobile Number</label>
-<input type="tel" maxlength="10">
-</div>
-</div>
-<label class="check">
-<input type="checkbox">
-<span>I am the parent/legal guardian and consent to the player's participation and registration.</span>
-</label>
+  <h2>3. Player Documents</h2>
+
+  <div class="field">
+    <label>Recent Player Photograph *</label>
+    <input type="file" name="player_photo" id="player_photo" accept="image/*" required>
+  </div>
+
+  <div class="field">
+    <label>Age Proof Document Type *</label>
+    <select name="age_proof_type" id="age_proof_type" required>
+      <option value="">Select document type</option>
+      <option value="Birth Certificate">Birth Certificate</option>
+      <option value="Class 10 Marksheet">Class 10 Marksheet</option>
+      <option value="School ID Card">School ID Card</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label>Upload Age Proof *</label>
+    <input type="file" name="age_proof_file" id="age_proof_file" accept="image/*,.pdf" required>
+  </div>
+
+  <div class="field">
+    <label>Address Proof Type *</label>
+    <select name="address_proof_type" id="address_proof_type" required>
+      <option value="">Select document type</option>
+      <option value="Masked Aadhaar">Aadhaar (masked copy / secure verification)</option>
+      <option value="Other Government Address Proof">Other Government Address Proof</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label>Address Proof Document *</label>
+    <input type="file" name="address_proof_file" id="address_proof_file" accept="image/*,.pdf" required>
+  </div>
+
+  <p class="note">Do not upload an unmasked Aadhaar number. Documents must be stored securely and accessible only to authorized personnel.</p>
 </section>
+  
+
+<section class="card" id="guardianSection">
+  <h2>4. Parent / Guardian Details</h2>
+  <p><small>Mandatory for players below 18 years of age.</small></p>
+
+  <div class="grid">
+    <div class="field">
+      <label>Guardian Full Name</label>
+      <input type="text" name="guardian_name" id="guardian_name">
+    </div>
+
+    <div class="field">
+      <label>Relationship with Player</label>
+      <select name="guardian_relation" id="guardian_relation">
+        <option value="">Select</option>
+        <option value="Father">Father</option>
+        <option value="Mother">Mother</option>
+        <option value="Legal Guardian">Legal Guardian</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Guardian Mobile Number</label>
+      <input type="tel" name="guardian_mobile" id="guardian_mobile"
+        maxlength="10" pattern="[0-9]{10}">
+    </div>
+  </div>
+
+  <label class="check">
+    <input type="checkbox" name="guardian_consent"
+      id="guardian_consent" value="true">
+    <span>I am the parent/legal guardian and consent to the player's participation and registration.</span>
+  </label>
+</section>
+  
+
+
+<section class="card" id="medicalSection">
+  <h2>5. Medical & Injury Declaration</h2>
+
+  <div class="field">
+    <label>Any Previous Injury? *</label>
+    <select name="previous_injury" id="previous_injury" required>
+      <option value="">Select</option>
+      <option value="false">No</option>
+      <option value="true">Yes</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label>If yes, provide details</label>
+    <textarea name="previous_injury_details"
+      id="previous_injury_details" rows="2"></textarea>
+  </div>
+
+  <div class="field">
+    <label>Any Current Injury or Medical Concern? *</label>
+    <select name="current_injury" id="current_injury" required>
+      <option value="">Select</option>
+      <option value="false">No</option>
+      <option value="true">Yes</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label>If yes, provide details</label>
+    <textarea name="current_injury_details"
+      id="current_injury_details" rows="2"></textarea>
+  </div>
+
+  <div class="field">
+    <label>Emergency Contact Name *</label>
+    <input type="text" name="emergency_contact_name"
+      id="emergency_contact_name" required>
+  </div>
+
+  <div class="field">
+    <label>Emergency Contact Mobile *</label>
+    <input type="tel" name="emergency_contact_mobile"
+      id="emergency_contact_mobile" maxlength="10"
+      pattern="[0-9]{10}" required>
+  </div>
+
+  <div class="field">
+    <label>Medical History (if any)</label>
+    <textarea name="medical_history"
+      id="medical_history" rows="3"></textarea>
+  </div>
+
+  <div class="field">
+    <label>Regular Medication (if any)</label>
+    <textarea name="regular_medication"
+      id="regular_medication" rows="2"></textarea>
+  </div>
+
+  <label class="check">
+    <input type="checkbox" name="medical_declaration"
+      id="medical_declaration" value="true" required>
+    <span>I declare that the medical and injury information provided above is true and complete.</span>
+  </label>
+
+  <label class="check">
+    <input type="checkbox" name="risk_acknowledgement"
+      id="risk_acknowledgement" value="true" required>
+    <span>I understand that rugby is a physical sport and agree to follow safety instructions and medical advice.</span>
+  </label>
+</section>
+  
+
 
 <section class="card">
-<h2>5. Medical & Injury Declaration</h2>
-<div class="field">
-<label>Any Previous Injury? *</label>
-<select required>
-<option value="">Select</option>
-<option>No</option>
-<option>Yes</option>
-</select>
-</div>
-<div class="field">
-<label>If yes, provide details</label>
-<textarea rows="2"></textarea>
-</div>
-<div class="field">
-<label>Any Current Injury or Medical Concern? *</label>
-<select required>
-<option value="">Select</option>
-<option>No</option>
-<option>Yes</option>
-</select>
-</div>
-<div class="field">
-<label>Emergency Contact Name *</label>
-<input type="text" required>
-</div>
-<div class="field">
-<label>Emergency Contact Mobile *</label>
-<input type="tel" required maxlength="10" pattern="[0-9]{10}">
-</div>
-<div class="field">
-<label>Medical Information (if any)</label>
-<textarea rows="3"></textarea>
-</div>
-<label class="check">
-<input type="checkbox" required>
-<span>I declare that the medical and injury information provided above is true and complete.</span>
-</label>
-<label class="check">
-<input type="checkbox" required>
-<span>I understand that rugby is a physical sport and agree to follow safety instructions and medical advice.</span>
-</label>
+  <h2>6. Final Declaration</h2>
+
+  <label class="check">
+    <input type="checkbox"
+      name="final_confirmation"
+      id="final_confirmation"
+      value="true"
+      required>
+    <span>I confirm that the information submitted is correct. I understand that GDRFA will verify my documents and that registration remains pending until approval.</span>
+  </label>
+
+  <button type="submit">SUBMIT REGISTRATION</button>
+
+  <p class="note">Registration will remain pending until verified and approved by GDRFA.</p>
 </section>
 
-<section class="card">
-<h2>6. Final Declaration</h2>
-<label class="check">
-<input type="checkbox" required>
-<span>I confirm that the information submitted is correct. I understand that GDRFA will verify my documents and that registration is not approved until confirmation by the Association.</span>
-</label>
-<button type="submit">SUBMIT REGISTRATION</button>
-<p class="note">This is a design preview only. Submission is not active yet.</p>
-</section>
 
 </form>
 </main>
@@ -239,10 +304,13 @@ Godda, Jharkhand, India
 </footer>
 
 <script>
-document.getElementById("registrationForm").addEventListener("submit",function(event){
-event.preventDefault();
-alert("Registration submission is not activated yet. Please wait for the official launch.");
-});
+const SUPABASE_URL = "https://sxpeqpecbfslrzpewdck.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_GKzsN2kgZ_41MVHzGMZD2w_UidmRLPo";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 </script>
 
 </body>
