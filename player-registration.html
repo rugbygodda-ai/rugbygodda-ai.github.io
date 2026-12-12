@@ -1,13 +1,249 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GDRFA Player Registration</title>
+<title>GDRFA | Player Registration</title>
+<style>
+:root{--red:#c82032;--dark:#111318;--muted:#687080}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f4f6;color:#20232a}
+header{background:var(--dark);color:white;padding:22px 16px;text-align:center}
+header h1{margin:0;font-size:23px}
+header p{margin:8px 0 0;color:#ccc;font-size:13px}
+main{max-width:850px;margin:25px auto;padding:0 14px}
+.card{background:white;padding:22px;border-radius:12px;margin-bottom:18px;box-shadow:0 3px 14px #0000000d}
+h2{font-size:19px;margin:0 0 18px;border-bottom:2px solid var(--red);padding-bottom:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ccd0d7;border-radius:7px;font-size:15px;background:white}
+.field{margin-bottom:14px}
+small{color:var(--muted)}
+.note{background:#fff4e5;padding:12px;border-radius:7px;font-size:13px;line-height:1.5}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;margin:12px 0}
+.check input{width:auto;margin-top:3px}
+button{background:var(--red);color:white;border:0;padding:14px 22px;border-radius:7px;font-size:16px;font-weight:bold;width:100%}
+footer{text-align:center;color:#687080;padding:20px;font-size:13px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}main{margin:14px auto}.card{padding:17px}}
+</style>
 </head>
 <body>
-<h1>Godda District Rugby Football Association</h1>
-<h2>Player Registration</h2>
-<p>Online registration portal is under development.</p>
+
+<header>
+<h1>GODDA DISTRICT RUGBY</h1>
+<p>DISTRICT RUGBY FOOTBALL ASSOCIATION</p>
+<p>OFFICIAL PLAYER REGISTRATION PORTAL</p>
+</header>
+
+<main>
+<div class="note">
+<strong>Important:</strong> Please provide accurate information.
+Your registration will remain pending until verified and approved by GDRFA.
+</div>
+
+<form id="registrationForm">
+
+<section class="card">
+<h2>1. Player Personal Details</h2>
+<div class="grid">
+<div class="field">
+<label>Full Name *</label>
+<input type="text" required>
+</div>
+<div class="field">
+<label>Date of Birth *</label>
+<input type="date" required>
+</div>
+<div class="field">
+<label>Gender *</label>
+<select required>
+<option value="">Select</option>
+<option>Male</option>
+<option>Female</option>
+<option>Other</option>
+</select>
+</div>
+<div class="field">
+<label>Mobile Number *</label>
+<input type="tel" required maxlength="10" pattern="[0-9]{10}">
+</div>
+<div class="field">
+<label>Email Address *</label>
+<input type="email" required>
+</div>
+<div class="field">
+<label>NSRS ID *</label>
+<input type="text" required>
+</div>
+<div class="field">
+<label>IRFU ID (Optional)</label>
+<input type="text">
+</div>
+<div class="field">
+<label>Club / School Name</label>
+<input type="text">
+</div>
+</div>
+</section>
+
+<section class="card">
+<h2>2. Player Address</h2>
+<div class="field">
+<label>Full Address *</label>
+<textarea rows="3" required></textarea>
+</div>
+<div class="grid">
+<div class="field">
+<label>Village / Town *</label>
+<input type="text" required>
+</div>
+<div class="field">
+<label>Block *</label>
+<input type="text" required>
+</div>
+<div class="field">
+<label>District *</label>
+<input type="text" value="Godda" required>
+</div>
+<div class="field">
+<label>State *</label>
+<input type="text" value="Jharkhand" required>
+</div>
+</div>
+</section>
+
+<section class="card">
+<h2>3. Player Documents</h2>
+<div class="field">
+<label>Recent Player Photograph *</label>
+<input type="file" accept="image/*" required>
+</div>
+<div class="field">
+<label>Age Proof Document *</label>
+<select required>
+<option value="">Select document type</option>
+<option>Birth Certificate</option>
+<option>Class 10 Marksheet</option>
+<option>School ID Card</option>
+</select>
+</div>
+<div class="field">
+<label>Upload Age Proof *</label>
+<input type="file" accept="image/*,.pdf" required>
+</div>
+<div class="field">
+<label>Address Proof Type *</label>
+<select required>
+<option value="">Select document type</option>
+<option>Aadhaar (masked copy / secure verification)</option>
+<option>Other Government Address Proof</option>
+</select>
+</div>
+<div class="field">
+<label>Address Proof Document *</label>
+<input type="file" accept="image/*,.pdf" required>
+</div>
+<p class="note">Do not upload an unmasked Aadhaar number or share sensitive identity details publicly. A secure document submission process will be enabled before registration goes live.</p>
+</section>
+
+<section class="card">
+<h2>4. Parent / Guardian Details</h2>
+<p><small>Required for players below 18 years of age.</small></p>
+<div class="grid">
+<div class="field">
+<label>Guardian Full Name</label>
+<input type="text">
+</div>
+<div class="field">
+<label>Relationship with Player</label>
+<select>
+<option value="">Select</option>
+<option>Father</option>
+<option>Mother</option>
+<option>Legal Guardian</option>
+</select>
+</div>
+<div class="field">
+<label>Guardian Mobile Number</label>
+<input type="tel" maxlength="10">
+</div>
+</div>
+<label class="check">
+<input type="checkbox">
+<span>I am the parent/legal guardian and consent to the player's participation and registration.</span>
+</label>
+</section>
+
+<section class="card">
+<h2>5. Medical & Injury Declaration</h2>
+<div class="field">
+<label>Any Previous Injury? *</label>
+<select required>
+<option value="">Select</option>
+<option>No</option>
+<option>Yes</option>
+</select>
+</div>
+<div class="field">
+<label>If yes, provide details</label>
+<textarea rows="2"></textarea>
+</div>
+<div class="field">
+<label>Any Current Injury or Medical Concern? *</label>
+<select required>
+<option value="">Select</option>
+<option>No</option>
+<option>Yes</option>
+</select>
+</div>
+<div class="field">
+<label>Emergency Contact Name *</label>
+<input type="text" required>
+</div>
+<div class="field">
+<label>Emergency Contact Mobile *</label>
+<input type="tel" required maxlength="10" pattern="[0-9]{10}">
+</div>
+<div class="field">
+<label>Medical Information (if any)</label>
+<textarea rows="3"></textarea>
+</div>
+<label class="check">
+<input type="checkbox" required>
+<span>I declare that the medical and injury information provided above is true and complete.</span>
+</label>
+<label class="check">
+<input type="checkbox" required>
+<span>I understand that rugby is a physical sport and agree to follow safety instructions and medical advice.</span>
+</label>
+</section>
+
+<section class="card">
+<h2>6. Final Declaration</h2>
+<label class="check">
+<input type="checkbox" required>
+<span>I confirm that the information submitted is correct. I understand that GDRFA will verify my documents and that registration is not approved until confirmation by the Association.</span>
+</label>
+<button type="submit">SUBMIT REGISTRATION</button>
+<p class="note">This is a design preview only. Submission is not active yet.</p>
+</section>
+
+</form>
+</main>
+
+<footer>
+Godda District Rugby Football Association<br>
+Godda, Jharkhand, India
+</footer>
+
+<script>
+document.getElementById("registrationForm").addEventListener("submit",function(event){
+event.preventDefault();
+alert("Registration submission is not activated yet. Please wait for the official launch.");
+});
+</script>
+
 </body>
 </html>
+
