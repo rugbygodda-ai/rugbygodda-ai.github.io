@@ -78,6 +78,31 @@ button.delete{background:#555}
       <p class="muted" id="who"></p>
       <button class="secondary" id="signOut" type="button">Sign out</button>
     </div>
+    
+<div class="card" id="playerManagement">
+  <h2>Player Management</h2>
+  <p class="muted">Review and manage GDRFA player registrations.</p>
+
+  <button type="button" id="loadPlayers">Refresh Players</button>
+
+  <div class="row">
+    <div class="status">
+      <strong>Pending Registrations</strong>
+      <h2 id="pendingCount">0</h2>
+    </div>
+    <div class="status">
+      <strong>Approved Players</strong>
+      <h2 id="approvedCount">0</h2>
+    </div>
+  </div>
+
+  <div id="playerStatus" class="status">
+    Sign in as Admin to load players.
+  </div>
+
+  <div id="playerList"></div>
+</div>
+    
     <div class="card">
       <h2>Publish website update</h2>
       <label for="kind">Content type</label>
