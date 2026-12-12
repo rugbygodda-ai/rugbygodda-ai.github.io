@@ -50,4 +50,74 @@ footer{background:#090a0c;color:#eee;padding:45px 22px}.foot{max-width:1160px;ma
 <section class="wrap" id="contact"><div class="section-head"><div><div class="kicker">Get in touch</div><h2>Contact GDRFA</h2></div></div><div class="two"><div><h3>Godda District Rugby Football Association</h3><p>Godda, Jharkhand, India</p><p>Email: <a href="mailto:rugbygodda@gmail.com">rugbygodda@gmail.com</a></p><p>For player registration, club affiliation, tournament information and official correspondence, contact the association.</p></div><form onsubmit="event.preventDefault();alert('This demonstration form is not connected to an inbox yet. Please contact GDRFA through its official contact channel.');"><label>Your name</label><input required placeholder="Full name"><label>Email or phone</label><input required placeholder="Contact detail"><label>Message</label><textarea rows="4" placeholder="How can we help?"></textarea><button class="btn">SEND ENQUIRY</button><span class="hint">Demo form only; connect an official email/form service before accepting submissions.</span></form></div></section>
 </main>
 <footer><div class="foot"><div><h3>GODDA DISTRICT RUGBY FOOTBALL ASSOCIATION</h3><p>Promoting rugby and developing opportunities for players in Godda, Jharkhand.</p><p>© 2026 GDRFA. All rights reserved.</p></div><div><h3>QUICK LINKS</h3><p><a href="#about">About GDRFA</a></p><p><a href="#events">Events</a></p><p><a href="#registration">Registration</a></p></div><div><h3>LEADERSHIP</h3><p>President: Chandrashekhar Jha</p><p>General Secretary: Karan Kumar Kashyap</p><p>Email: <a href="mailto:rugbygodda@gmail.com">rugbygodda@gmail.com</a></p></div></div></footer>
-</body></html>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://sxpeqpecbfslrzpewdck.supabase.co";
+const SUPABASE_KEY = "sb_publishable_GKzsN2kgZ_41MVHzGMZD2w_UidmRLPo";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function loadUpdates() {
+  const sections = [
+    { table: "news", id: "news" },
+    { table: "events", id: "events" },
+    { table: "notices", id: "notices" }
+  ];
+
+  for (const section of sections) {
+    const area = document.querySelector(
+      "#" + section.id + " .wrap"
+    );
+    if (!area) continue;
+
+    const { data, error } = await db
+      .from(section.table)
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error(section.table, error.message);
+      continue;
+    }
+
+    const heading = section.id === "news"
+      ? "Latest News & Updates"
+      : section.id === "events"
+      ? "Events & Competitions"
+      : "Official Notices";
+
+    area.innerHTML = `
+      <div class="section-head">
+        <div><div class="kicker">GDRFA Updates</div>
+        <h2>${heading}</h2></div>
+      </div>
+      ${data.length ? data.map(item => `
+        <article class="card" style="margin-bottom:15px">
+          <div class="card-body">
+            <div class="tag">${section.table}</div>
+            <h3>${escapeText(item.title)}</h3>
+            <p>${escapeText(item.body || "")}</p>
+            ${item.date ? `<p>${escapeText(item.date)}</p>` : ""}
+            ${item.venue ? `<p>${escapeText(item.venue)}</p>` : ""}
+          </div>
+        </article>
+      `).join("") : "<p>No updates published yet.</p>"}
+    `;
+  }
+}
+
+function escapeText(value) {
+  const el = document.createElement("span");
+  el.textContent = value ?? "";
+  return el.innerHTML;
+}
+
+loadUpdates();
+</script>
+  
+</body>
+</html>
