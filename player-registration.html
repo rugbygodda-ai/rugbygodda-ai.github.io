@@ -77,6 +77,19 @@ Your registration will remain pending until verified and approved by GDRFA.
 <div class="field">
   <label>Email Address *</label>
   <input type="email" name="email" id="email" required>
+<button type="button" id="sendOtpBtn">SEND EMAIL OTP</button>
+
+<input
+  type="text"
+  id="emailOtp"
+  placeholder="Enter 6-digit OTP"
+  maxlength="6"
+  inputmode="numeric"
+>
+
+<button type="button" id="verifyOtpBtn">VERIFY OTP</button>
+
+<p id="otpMessage"></p>
 </div>
 
 <div class="field">
@@ -311,6 +324,49 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+  let emailVerified = false;
+
+document.getElementById("sendOtpBtn").addEventListener("click", async () => {
+  const email = document.getElementById("email").value.trim();
+  const message = document.getElementById("otpMessage");
+
+  if (!email) {
+    message.textContent = "Please enter your email first.";
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.signInWithOtp({
+    email: email,
+    options: { shouldCreateUser: true }
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = "OTP sent to your email.";
+});
+
+document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
+  const email = document.getElementById("email").value.trim();
+  const token = document.getElementById("emailOtp").value.trim();
+  const message = document.getElementById("otpMessage");
+
+  const { error } = await supabaseClient.auth.verifyOtp({
+    email: email,
+    token: token,
+    type: "email"
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  emailVerified = true;
+  message.textContent = "Email verified successfully!";
+});
 </script>
 
 </body>
