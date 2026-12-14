@@ -337,7 +337,10 @@ document.getElementById("sendOtpBtn").addEventListener("click", async () => {
 
   const { error } = await supabaseClient.auth.signInWithOtp({
     email: email,
-    options: { shouldCreateUser: true }
+    options: {
+  shouldCreateUser: true,
+  emailRedirectTo: "https://rugbygodda-ai.github.io/player-registration.html"
+    }
   });
 
   if (error) {
